@@ -1,0 +1,114 @@
+{
+  "$comment": "Source of truth of the data that EarnBurn and Pollo y Arroz share. Edit this file, then run `npm run generate`. Read docs/contract.md before changing it.",
+  "contractVersion": 1,
+  "authoritySuffix": ".sharedhealth",
+  "apps": {
+    "earnburn": {
+      "package": "com.albertocb.earnburn",
+      "label": "EarnBurn",
+      "signingCertSha256": "bc8c9a06211ef5a3288d0586be3961ac3154c754c72be8164735869c576eee08"
+    },
+    "polloyarroz": {
+      "package": "com.albertocb.polloyarroz",
+      "label": "Pollo y Arroz",
+      "signingCertSha256": "333d8e26468b560e29d88affa61a3f7c85df8b941c61f02492de790c3740d779"
+    }
+  },
+  "datasets": {
+    "training_days": {
+      "owner": "earnburn",
+      "description": "One row per calendar day around today: whether it is a training day, when, and where in the season it falls. EarnBurn publishes from 7 days ago to 28 days ahead.",
+      "key": "date",
+      "dateColumn": "date",
+      "since": 1,
+      "columns": {
+        "date": { "type": "date", "nullable": false, "description": "Calendar day, YYYY-MM-DD, local time." },
+        "is_training_day": { "type": "boolean", "nullable": false, "description": "A session is planned or was done on this day." },
+        "planned_start_time": { "type": "time", "nullable": true, "description": "Planned start, HH:mm, local time (from Mi horario)." },
+        "session_name": { "type": "text", "nullable": true, "description": "Name of the day in the plan, e.g. 'Torso A'." },
+        "block_focus": { "type": "enum", "values": ["hypertrophy", "high_rep", "strength", "peaking"], "nullable": true, "description": "Focus of the block (mesocycle) this day belongs to." },
+        "is_deload": { "type": "boolean", "nullable": false, "description": "The day falls in a deload week." },
+        "block_week": { "type": "integer", "nullable": true, "min": 1, "description": "1-based week inside the block." },
+        "season_week": { "type": "integer", "nullable": true, "min": 1, "description": "1-based week inside the season (macrocycle)." },
+        "status": { "type": "enum", "values": ["planned", "completed", "partial", "skipped", "rest"], "nullable": false, "description": "'rest' for days with no session." },
+        "estimated_duration_min": { "type": "integer", "nullable": true, "min": 0, "description": "Planned or actual length of the session." },
+        "estimated_kcal": { "type": "integer", "nullable": true, "min": 0, "description": "Estimated energy of the session (volume and duration). An estimate, not a measurement." }
+      }
+    },
+    "discomfort": {
+      "owner": "earnburn",
+      "description": "Discomfort reports in tendons or joints. EarnBurn publishes the last 28 days.",
+      "key": "id",
+      "dateColumn": "date",
+      "since": 1,
+      "columns": {
+        "id": { "type": "text", "nullable": false, "description": "Stable id of the report." },
+        "date": { "type": "date", "nullable": false, "description": "Day of the report, YYYY-MM-DD." },
+        "region": { "type": "text", "nullable": false, "description": "Body region as EarnBurn names it, e.g. 'elbow'." },
+        "side": { "type": "enum", "values": ["left", "right"], "nullable": true, "description": "Side, when it applies." },
+        "score": { "type": "integer", "nullable": true, "min": 1, "max": 10, "description": "1 to 10." },
+        "intensity": { "type": "enum", "values": ["mild", "moderate", "severe"], "nullable": true, "description": "Band of the score." },
+        "trend": { "type": "enum", "values": ["better", "same", "worse"], "nullable": true, "description": "Compared with the previous report." }
+      }
+    },
+    "daily_intake": {
+      "owner": "polloyarroz",
+      "description": "What was eaten each day and the targets of that day. Pollo y Arroz publishes the last 28 days and today.",
+      "key": "date",
+      "dateColumn": "date",
+      "since": 1,
+      "columns": {
+        "date": { "type": "date", "nullable": false, "description": "Calendar day, YYYY-MM-DD, local time." },
+        "kcal": { "type": "real", "nullable": false, "min": 0, "description": "Energy eaten so far that day." },
+        "protein_g": { "type": "real", "nullable": false, "min": 0, "description": "Protein eaten, grams." },
+        "carbs_g": { "type": "real", "nullable": false, "min": 0, "description": "Carbohydrate eaten, grams." },
+        "fat_g": { "type": "real", "nullable": false, "min": 0, "description": "Fat eaten, grams." },
+        "kcal_target": { "type": "real", "nullable": true, "min": 0, "description": "Energy target of the day." },
+        "protein_target_g": { "type": "real", "nullable": true, "min": 0, "description": "Protein target of the day." },
+        "carbs_target_g": { "type": "real", "nullable": true, "min": 0, "description": "Carbohydrate target of the day." },
+        "fat_target_g": { "type": "real", "nullable": true, "min": 0, "description": "Fat target of the day." },
+        "water_ml": { "type": "real", "nullable": true, "min": 0, "description": "Water drunk, when logged." },
+        "caffeine_mg": { "type": "real", "nullable": true, "min": 0, "description": "Caffeine, when logged." },
+        "is_complete": { "type": "boolean", "nullable": false, "description": "The day is closed (false for today while it is still being logged)." }
+      }
+    },
+    "nutrition_goal": {
+      "owner": "polloyarroz",
+      "description": "The current nutrition phase. A single row with key 'current'.",
+      "key": "id",
+      "since": 1,
+      "columns": {
+        "id": { "type": "text", "nullable": false, "description": "Always 'current'." },
+        "phase": { "type": "enum", "values": ["bulk", "maintain", "cut"], "nullable": false, "description": "Volumen, mantenimiento o definición." },
+        "rate_pct_per_week": { "type": "real", "nullable": true, "description": "Signed weekly change of body weight, %: +0.25 gains, -0.5 loses." },
+        "since_date": { "type": "date", "nullable": true, "description": "Day the phase started, when known." }
+      }
+    },
+    "profile": {
+      "owner": "polloyarroz",
+      "description": "Body data set once and used by both apps. A single row with key 'current'. Weight and body fat go through Health Connect, not here.",
+      "key": "id",
+      "since": 1,
+      "columns": {
+        "id": { "type": "text", "nullable": false, "description": "Always 'current'." },
+        "sex": { "type": "enum", "values": ["male", "female"], "nullable": true, "description": "" },
+        "birth_date": { "type": "date", "nullable": true, "description": "YYYY-MM-DD." },
+        "height_cm": { "type": "real", "nullable": true, "min": 50, "max": 260, "description": "" },
+        "activity": { "type": "enum", "values": ["sedentary", "light", "moderate", "high", "very_high"], "nullable": true, "description": "Activity level outside training." }
+      }
+    }
+  },
+  "healthConnect": {
+    "$comment": "Standard data that goes through Google Health Connect instead of the provider. Documentation only: each app uses react-native-health-connect.",
+    "records": {
+      "Weight": { "writers": ["polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
+      "BodyFat": { "writers": ["polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
+      "LeanBodyMass": { "writers": ["polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
+      "Height": { "writers": ["polloyarroz"], "readers": ["earnburn"] },
+      "ExerciseSession": { "writers": ["earnburn"], "readers": ["polloyarroz"] },
+      "ActiveCaloriesBurned": { "writers": ["earnburn"], "readers": ["polloyarroz"] },
+      "Nutrition": { "writers": ["polloyarroz"], "readers": [] },
+      "Hydration": { "writers": ["polloyarroz"], "readers": [] }
+    }
+  }
+}

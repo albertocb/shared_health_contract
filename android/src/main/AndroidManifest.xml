@@ -1,0 +1,3 @@
+<!-- The <provider>, <queries> and trusted certificates are added to each app by the
+     config plugin (plugin/withSharedHealthContract.js), because they depend on the app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
