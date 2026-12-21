@@ -232,6 +232,30 @@ export const CONTRACT = {
           "min": 0,
           "description": "Caffeine, when logged."
         },
+        "creatine_g": {
+          "type": "real",
+          "nullable": true,
+          "min": 0,
+          "description": "Creatine monohydrate taken, grams, when logged."
+        },
+        "collagen_g": {
+          "type": "real",
+          "nullable": true,
+          "min": 0,
+          "description": "Collagen taken, grams, when logged. A record only: neither app suggests it."
+        },
+        "vitamin_c_mg": {
+          "type": "real",
+          "nullable": true,
+          "min": 0,
+          "description": "Vitamin C from supplements, when logged."
+        },
+        "vitamin_d_ug": {
+          "type": "real",
+          "nullable": true,
+          "min": 0,
+          "description": "Vitamin D from supplements, micrograms, when logged."
+        },
         "is_complete": {
           "type": "boolean",
           "nullable": false,
@@ -459,6 +483,14 @@ export interface DailyIntakeRow {
   water_ml: number | null;
   /** Caffeine, when logged. */
   caffeine_mg: number | null;
+  /** Creatine monohydrate taken, grams, when logged. */
+  creatine_g: number | null;
+  /** Collagen taken, grams, when logged. A record only: neither app suggests it. */
+  collagen_g: number | null;
+  /** Vitamin C from supplements, when logged. */
+  vitamin_c_mg: number | null;
+  /** Vitamin D from supplements, micrograms, when logged. */
+  vitamin_d_ug: number | null;
   /** The day is closed (false for today while it is still being logged). */
   is_complete: boolean;
 }
