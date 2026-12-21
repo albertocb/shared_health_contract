@@ -55,6 +55,10 @@ object Contract {
       ColumnSpec("fat_target_g", ColumnType.REAL, true),
       ColumnSpec("water_ml", ColumnType.REAL, true),
       ColumnSpec("caffeine_mg", ColumnType.REAL, true),
+      ColumnSpec("creatine_g", ColumnType.REAL, true),
+      ColumnSpec("collagen_g", ColumnType.REAL, true),
+      ColumnSpec("vitamin_c_mg", ColumnType.REAL, true),
+      ColumnSpec("vitamin_d_ug", ColumnType.REAL, true),
       ColumnSpec("is_complete", ColumnType.BOOLEAN, false),
     )),
     DatasetSpec("nutrition_goal", "polloyarroz", "id", null, listOf(

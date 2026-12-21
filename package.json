@@ -1,6 +1,6 @@
 {
   "name": "shared-health-contract",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Data contract and Android ContentProvider that let EarnBurn and Pollo y Arroz share training and nutrition data on the same phone.",
   "main": "src/index.ts",
   "types": "src/index.ts",

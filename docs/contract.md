@@ -53,7 +53,7 @@ Molestias de los últimos 28 días. Clave: `id`. Fecha: `date`.
 | `intensity` | `mild` \| `moderate` \| `severe` | sí | Banda de la puntuación |
 | `trend` | `better` \| `same` \| `worse` | sí | Frente al registro anterior |
 
-Uso en Pollo y Arroz: con una racha de molestias en tendones, sugerir colágeno + vitamina C antes de entrenar.
+Uso en Pollo y Arroz: ninguno por ahora. **No sugerir colágeno ni otro suplemento por una molestia** (decisión de Alberto, 2026-12-21): no hay evidencia sólida para tendones ni articulaciones.
 
 ## Datasets de Pollo y Arroz
 
@@ -65,10 +65,15 @@ Los últimos 28 días y hoy. Clave y fecha: `date`.
 | `date` | date | no | Día |
 | `kcal`, `protein_g`, `carbs_g`, `fat_g` | real ≥ 0 | no | Lo comido ese día (hasta ahora, si es hoy) |
 | `kcal_target`, `protein_target_g`, `carbs_target_g`, `fat_target_g` | real ≥ 0 | sí | Objetivos del día |
-| `water_ml`, `caffeine_mg` | real ≥ 0 | sí | Si se registran |
+| `water_ml`, `caffeine_mg` | real ≥ 0 | sí | Total del día, si se registran |
+| `creatine_g` | real ≥ 0 | sí | Creatina monohidrato del día, si se registra |
+| `collagen_g` | real ≥ 0 | sí | Colágeno del día, si se registra. Es solo un registro: ninguna app lo sugiere |
+| `vitamin_c_mg`, `vitamin_d_ug` | real ≥ 0 | sí | De suplementos, no de la comida, si se registran |
 | `is_complete` | boolean | no | Día cerrado (`false` para hoy mientras se registra) |
 
-Uso en EarnBurn: avisar o no proponer subir peso si se entrena con un déficit grande o sin llegar a la proteína.
+Se comparten los totales del día, sin la hora de cada toma (decisión de Alberto, 2026-12-21). `null` es «no se registró», no cero.
+
+Uso en EarnBurn: mostrar los totales del día, y avisar o no proponer subir peso si se entrena con un déficit grande o sin llegar a la proteína.
 
 ### `nutrition_goal`
 Una sola fila, `id = 'current'`.

@@ -54,7 +54,7 @@ docs/                         Este plan, el contrato y la explicación técnica
 
 1. Instalar la librería. Con el repo privado en GitHub, lo más sencillo es por git:
    ```bash
-   npm install github:albertocb/shared_health_contract#v0.1.0
+   npm install github:albertocb/shared_health_contract#v0.2.0
    ```
    (o `npm install ../shared_health_contract` mientras se desarrolla en local).
 2. Añadir el plugin en `app.json`:
@@ -84,7 +84,7 @@ docs/                         Este plan, el contrato y la explicación técnica
 - Publicar al arrancar, al terminar o saltar una sesión, al cambiar el plan o el horario, y al registrar una molestia.
 
 **Pollo y Arroz**
-- `daily_intake`: de los registros de comidas y los objetivos derivados del perfil (`src/domain/targets`).
+- `daily_intake`: agua, cafeína y suplementos, de la tabla `intakes`, sumados por día (`intakesForDate` + `sumAmounts`, desde la v0.5.0); el resto, de los registros de comidas y los objetivos derivados del perfil (`src/domain/targets`).
 - `nutrition_goal`: de `profile.phase` y `profile.rate_pct_per_week`.
 - `profile`: de la tabla `profile` (sexo, fecha de nacimiento, altura, actividad).
 - Publicar al arrancar, al registrar o borrar una comida y al cambiar el perfil o la fase.
