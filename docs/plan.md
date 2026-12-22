@@ -55,8 +55,7 @@ Revisado el 2026-12-22 contra la rama principal de los tres repos.
 **De Pollo y Arroz a EarnBurn**
 
 - [x] Pollo y Arroz publica `daily_intake` desde su v0.5.1 ([PR 22](https://github.com/albertocb/pollo-y-arroz/pull/22)). Se activa en Perfil, viene apagado y, al quitarlo, se borra lo compartido.
-- [x] EarnBurn lee `daily_intake` y muestra una tarjeta con los totales de hoy ([PR 30](https://github.com/albertocb/EarnBurn_project/pull/30)). Está en `master`, pero todavía en ninguna versión: la última etiqueta, v1.0.11, es anterior.
-- [ ] Publicar una versión de EarnBurn que incluya la tarjeta.
+- [x] EarnBurn lee `daily_intake` desde su v1.1.0 y muestra una tarjeta con los totales de hoy ([PR 30](https://github.com/albertocb/EarnBurn_project/pull/30)).
 - [ ] Pollo y Arroz publica `nutrition_goal` y `profile`, y EarnBurn los lee.
 - [ ] EarnBurn usa `daily_intake` para algo más que mostrarlo: avisar, o no proponer subir peso, con un déficit grande o poca proteína.
 
