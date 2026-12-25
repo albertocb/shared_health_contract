@@ -21,6 +21,7 @@ Objetivo: que compartan datos. EarnBurn sabe cuánto y cuándo entrenas; Pollo y
 4. **Verificación del llamador en código** (paquete del contrato + certificado de confianza) en vez de un permiso `signature`, porque las dos apps tienen claves distintas. No se ha tocado la firma de ninguna app. Ver [content-provider.md §3](content-provider.md#3-seguridad-quién-puede-entrar).
 5. **Solo Android.** En iOS la API devuelve `unavailable`.
 6. **Solo los totales del día** de agua, cafeína y suplementos, sin la hora de cada toma. El colágeno se registra, pero ninguna app lo sugiere (Alberto, 2026-12-21). Ver [contract.md](contract.md#daily_intake).
+7. **Las molestias no se comparten** (Alberto, 2026-12-22): Pollo y Arroz no las usa para nada. El dataset `discomfort` sigue en el contrato, pero nadie lo publica.
 
 ## Qué hay en el repo
 
@@ -41,7 +42,15 @@ docs/                         Este plan, el contrato y la explicación técnica
 
 ## Estado
 
-Revisado el 2026-12-22 contra la rama principal de los tres repos.
+Revisado el 2026-12-25 contra la rama principal de los tres repos. Últimas versiones a esa fecha: EarnBurn v1.5.0 y Pollo y Arroz v0.9.0.
+
+| Dato | Lo envía | Lo recibe |
+|---|---|---|
+| `daily_intake` | Pollo y Arroz, desde v0.5.1 | EarnBurn, desde v1.1.0 |
+| `training_days` | EarnBurn, desde v1.2.0 | **Pendiente** en Pollo y Arroz |
+| Peso y % de grasa (Health Connect) | EarnBurn, desde v1.3.0. **Pendiente** en Pollo y Arroz | EarnBurn, desde v1.3.0. **Pendiente** en Pollo y Arroz |
+| `nutrition_goal`, `profile` | **Pendiente** en Pollo y Arroz | **Pendiente** en EarnBurn |
+| `discomfort` | No se comparte (decisión 7) | No se comparte |
 
 **Librería**
 
@@ -61,13 +70,20 @@ Revisado el 2026-12-22 contra la rama principal de los tres repos.
 
 **De EarnBurn a Pollo y Arroz**
 
-- [ ] EarnBurn publica `training_days` y `discomfort`.
-- [ ] Pollo y Arroz lee `training_days` (más carbohidratos los días de entreno, comidas según la hora). `discomfort` no tiene uso allí por ahora.
+- [x] EarnBurn publica `training_days` desde su v1.2.0 ([PR 31](https://github.com/albertocb/EarnBurn_project/pull/31)). Se activa en Perfil, viene apagado y, al quitarlo, se borra lo compartido. Reglas en su [docs/training-days-sharing.md](https://github.com/albertocb/EarnBurn_project/blob/master/docs/training-days-sharing.md).
+- [ ] Pollo y Arroz lee `training_days`. Desde su v0.8.0 ya reparte las calorías entre días de entreno y de descanso, pero los días se marcan a mano. Al leerlos, lo marcado a mano manda y no se usa `estimated_kcal`; está decidido en su [docs/PRODUCTO.md](https://github.com/albertocb/pollo-y-arroz/blob/main/docs/PRODUCTO.md), sin fecha.
 
-**Las dos apps**
+**Health Connect**
 
-- [ ] Prueba de punta a punta en el móvil con las dos apps (no consta que se haya hecho).
-- [ ] Health Connect en cada app (`react-native-health-connect`).
+- [x] EarnBurn lee y escribe el peso y el % de grasa desde su v1.3.0 ([PR 33](https://github.com/albertocb/EarnBurn_project/pull/33)), con `react-native-health-connect` 5.x. Se activa en Perfil y viene apagado. Reglas en su [docs/body-sharing.md](https://github.com/albertocb/EarnBurn_project/blob/master/docs/body-sharing.md).
+- [ ] Pollo y Arroz lee y escribe el peso y el % de grasa. Lo encarga Alberto directamente en el proyecto de esa app (2026-12-25). Lo que necesita está en ese mismo documento, en «What Pollo y Arroz needs». Hasta entonces, el peso se apunta en las dos apps.
+- [ ] Corregir aquí la tabla de Health Connect (`contract/contract.json` y [contract.md](contract.md#por-health-connect-no-por-el-provider)): dice que el peso y el % de grasa solo los escribe Pollo y Arroz, y EarnBurn ya los escribe.
+- [ ] El resto de la tabla (altura, sesiones, calorías activas, nutrición, hidratación): ninguna app lo usa todavía. La masa magra tampoco se comparte, porque se calcula con el peso y el % de grasa.
+
+**Las dos apps juntas**
+
+- [x] Prueba en el móvil: compartir datos entre las dos funciona como se esperaba, sin nada anormal (Alberto, 2026-12-25; no consta con qué versiones).
+- [ ] Repetirla cuando Pollo y Arroz lea `training_days` o use Health Connect, porque hoy no recibe nada de EarnBurn.
 
 La integración de cada app se hace en su propio repo, no en este.
 
@@ -100,10 +116,10 @@ La integración de cada app se hace en su propio repo, no en este.
 
 ### Dónde se calcula cada dato (para los hilos de integración)
 
-**EarnBurn** (sin hacer)
-- `training_days`: del plan de la temporada (`src/training/season.ts`, mesociclos, `workout_day_status`) y de Mi horario para la hora. `block_focus` sale de `Focus` (`Hypertrophy` → `hypertrophy`, `HighRep` → `high_rep`, `Strength` → `strength`, `Peaking` → `peaking`).
-- `discomfort`: de la tabla `discomfort_reports` (`region`, `side`, `score`, `intensity`, `trend`), con la fecha de su sesión.
-- Publicar al arrancar, al terminar o saltar una sesión, al cambiar el plan o el horario, y al registrar una molestia.
+**EarnBurn**
+- `training_days` (hecho): las filas se calculan en `src/training/trainingDays.ts` y se publican desde `src/services/trainingDaysService.ts`. Se publica al arrancar, al cambiar el plan, el horario, el idioma o el perfil, al guardar o saltar una sesión, y al abrir la app o salir de ella. Sin «Mi horario» activado, los días futuros no llevan fila: no se sabe si son de descanso.
+- Peso y % de grasa por Health Connect (hecho): `src/services/healthConnect.ts` y `src/services/bodySharingService.ts`.
+- `discomfort`: no se publica (decisión 7).
 
 **Pollo y Arroz**
 - `daily_intake` (hecho): las filas se calculan en `src/repositories/sharing.ts` y se publican desde `src/sharing/earnBurn.ts`. Solo van los días con algo registrado, y los objetivos solo van en la fila de hoy, porque la app no guarda los de días anteriores. Se publica al arrancar, tras cada cambio en la base de datos y al salir de la app o volver a ella.
@@ -133,6 +149,5 @@ Las builds de debug se firman con la `debug.keystore`, que no está en el contra
 
 ## Ideas para después
 
-- Medidas corporales (cintura, brazo, muslo, pecho) como dataset nuevo cuando alguna app las registre. Health Connect no las tiene.
+- Medidas corporales como dataset nuevo. EarnBurn ya las registra desde su v1.4.0 (cuello, hombros, pecho, cintura, cadera, brazos, antebrazos, muslos y gemelos), pero no las comparte. Health Connect no las tiene.
 - Sueño y energía/estrés del día, para ajustar el RIR.
-- Interruptor en EarnBurn para activar o desactivar el compartir, cuando publique algo (`clearPublished()` al desactivarlo). Pollo y Arroz ya lo tiene en Perfil.
