@@ -28,6 +28,7 @@ Objetivo: que compartan datos. EarnBurn sabe cuánto y cuándo entrenas; Pollo y
 ```
 contract/contract.json        Fuente de verdad del contrato
 scripts/generate.mjs          Genera los tipos TS y la especificación Kotlin desde el JSON
+scripts/turno.sh              Turno para compilar cuando hay varias apps en el mismo ordenador
 src/                          API de JavaScript (publish, read, readMeta, watch, validateRows, fechas)
 src/generated/contract.ts     Generado
 android/…/SharedHealthProvider.kt        El ContentProvider (solo lectura)
@@ -133,11 +134,13 @@ npm run generate        # tras editar contract/contract.json
 npm test                # comprueba lo generado y corre los tests
 ```
 
-Comprobar que el Kotlin compila sin tocar las apps: copiar una app a una carpeta temporal (sin `node_modules`, enlazándolo), poner la librería en `modules/shared-health-contract` (Expo autolinka esa carpeta) y lanzar con JDK 17:
+Comprobar que el Kotlin compila sin tocar las apps: copiar una app a una carpeta temporal (sin `node_modules`, enlazándolo), poner la librería en `modules/shared-health-contract` (Expo autolinka esa carpeta) y lanzar con JDK 17 desde la carpeta `android/` de la copia:
 
 ```bash
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./gradlew :shared-health-contract:compileDebugKotlin
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk ~/Dev/shared_health_contract/scripts/turno.sh --app shared-health-contract compilar -- ./gradlew :shared-health-contract:compileDebugKotlin --no-daemon
 ```
+
+`scripts/turno.sh` reparte el ordenador entre las apps que se desarrollan en él: espera a que no haya otra compilación y queden 6 GB de memoria disponible, ejecuta la orden y devuelve el turno al terminar. Es una copia exacta del que usan las apps, así que un cambio va en todas a la vez. No forma parte del paquete que instalan las apps.
 
 Con JDK 27 (el de sistema) Gradle falla al leer la versión: hay que usar el 17, igual que `scripts/release.sh` de las apps.
 
