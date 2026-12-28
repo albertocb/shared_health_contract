@@ -102,8 +102,8 @@ Una sola fila, `id = 'current'`. Datos que se configuran una vez.
 
 | Registro | Escribe | Lee |
 |---|---|---|
-| `Weight` | Pollo y Arroz | las dos |
-| `BodyFat` | Pollo y Arroz | las dos |
+| `Weight` | las dos | las dos |
+| `BodyFat` | EarnBurn | EarnBurn |
 | `LeanBodyMass` | Pollo y Arroz | las dos |
 | `Height` | Pollo y Arroz | EarnBurn |
 | `ExerciseSession` | EarnBurn | Pollo y Arroz |
@@ -111,7 +111,9 @@ Una sola fila, `id = 'current'`. Datos que se configuran una vez.
 | `Nutrition` | Pollo y Arroz | — |
 | `Hydration` | Pollo y Arroz | — |
 
-Una báscula inteligente que escriba en Health Connect también alimentaría peso y grasa.
+Hoy solo se usan `Weight` y `BodyFat`. El resto de la tabla está previsto, pero ninguna app lo escribe ni lo lee todavía. La masa magra no hace falta: se calcula con el peso y el % de grasa. Pollo y Arroz comparte solo el peso, no la grasa corporal (decisión de Alberto, 2026-12-25).
+
+Una báscula inteligente que escriba en Health Connect también alimenta el peso en las dos apps y la grasa en EarnBurn.
 
 ## Cómo cambiar el contrato
 
