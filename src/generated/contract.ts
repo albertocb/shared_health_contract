@@ -348,6 +348,7 @@ export const CONTRACT = {
     "records": {
       "Weight": {
         "writers": [
+          "earnburn",
           "polloyarroz"
         ],
         "readers": [
@@ -357,11 +358,10 @@ export const CONTRACT = {
       },
       "BodyFat": {
         "writers": [
-          "polloyarroz"
+          "earnburn"
         ],
         "readers": [
-          "earnburn",
-          "polloyarroz"
+          "earnburn"
         ]
       },
       "LeanBodyMass": {

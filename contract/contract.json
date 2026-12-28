@@ -105,8 +105,8 @@
   "healthConnect": {
     "$comment": "Standard data that goes through Google Health Connect instead of the provider. Documentation only: each app uses react-native-health-connect.",
     "records": {
-      "Weight": { "writers": ["polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
-      "BodyFat": { "writers": ["polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
+      "Weight": { "writers": ["earnburn", "polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
+      "BodyFat": { "writers": ["earnburn"], "readers": ["earnburn"] },
       "LeanBodyMass": { "writers": ["polloyarroz"], "readers": ["earnburn", "polloyarroz"] },
       "Height": { "writers": ["polloyarroz"], "readers": ["earnburn"] },
       "ExerciseSession": { "writers": ["earnburn"], "readers": ["polloyarroz"] },
