@@ -40,6 +40,8 @@ android/…/generated/Contract.kt          Generado
 plugin/withSharedHealthContract.js       Config plugin: <provider>, <queries>, certificados extra
 tests/                        node --test: contrato, validación, plugin
 .github/workflows/pruebas.yml  Pasa las pruebas en GitHub con cada cambio
+scripts/privacidad.py, .githooks/, .github/workflows/privacidad.yml
+                              Frenan datos privados al confirmar, al subir y en GitHub
 docs/                         Este plan, el contrato y la explicación técnica
 ```
 
@@ -64,6 +66,7 @@ Revisado el 2026-12-28 contra la rama principal de los tres repos. Últimas vers
 - [x] El Kotlin compila dentro de una copia de EarnBurn (Expo 54) con JDK 17.
 - [x] Versión 0.2.0: creatina, colágeno y vitaminas C y D en `daily_intake`. El contrato sigue en la versión 1.
 - [x] Pruebas automáticas: GitHub Actions pasa `npm test` en cada PR y en cada cambio de `main` (`.github/workflows/pruebas.yml`). No compila el Kotlin ni comprueba los tipos; eso sigue siendo a mano.
+- [x] Control de privacidad, copiado de Pollo y Arroz: busca claves y datos personales al confirmar, al subir y en cada PR. Hay que activarlo una vez en cada clon (ver `CLAUDE.md`).
 
 **De Pollo y Arroz a EarnBurn**
 

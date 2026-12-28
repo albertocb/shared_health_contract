@@ -1,0 +1,56 @@
+# Looks for private data in what is about to be public, see docs/PRIVACIDAD.md.
+# Logs of a public repository are public: nothing here prints what it finds, only where.
+name: Privacidad
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [main]
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  privacidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Optional secret, one private word per line. Empty in pull requests from forks.
+      PRIVACIDAD_PALABRAS: ${{ secrets.PRIVACIDAD_PALABRAS }}
+      RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || github.event_name == 'push' && format('{0}..{1}', github.event.before, github.event.after) || '' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Título y descripción
+        if: github.event_name != 'push'
+        env:
+          TEXT: |
+            ${{ github.event.pull_request.title || github.event.release.name }}
+            ${{ github.event.pull_request.body || github.event.release.body }}
+        run: printf '%s\n' "$TEXT" | python3 scripts/privacidad.py texto 'Título y descripción'
+
+      - name: Commits nuevos
+        if: ${{ !cancelled() && env.RANGE != '' }}
+        run: |
+          # The first push of a branch has no "before": check all of its history.
+          case "$RANGE" in 0000000*) RANGE="${RANGE#*..}" ;; esac
+          python3 scripts/privacidad.py commits "$RANGE"
+
+      - name: Claves y tokens (gitleaks)
+        if: ${{ !cancelled() && env.RANGE != '' }}
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          case "$RANGE" in 0000000*) RANGE="${RANGE#*..}" ;; esac
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  gitleaks.tar.gz" | sha256sum -c -
+          tar xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git "$GITHUB_WORKSPACE" --log-opts="$RANGE" --redact=100 --no-banner --verbose
